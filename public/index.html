@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#07111f">
+  <meta name="description" content="Pulse Watch two-phone voice communication app">
+  <title>Pulse Watch</title>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <style>
+    :root { color-scheme: dark; --bg:#07111f; --panel:#101f33; --cyan:#36d9f5; --muted:#9fb2c8; --white:#f4f8ff; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; padding:24px 16px calc(28px + env(safe-area-inset-bottom)); background:radial-gradient(ellipse at top,#132b48 0,#07111f 58%); color:var(--white); font-family:system-ui,-apple-system,Segoe UI,sans-serif; }
+    main { width:min(100%,480px); margin:0 auto; }
+    header { text-align:center; padding:16px 0 22px; }
+    .mark { width:58px;height:58px;margin:0 auto 12px;border:1px solid #3bdcf5;border-radius:19px;display:grid;place-items:center;color:var(--cyan);font-size:30px;font-weight:800;box-shadow:0 0 28px #36d9f544; }
+    h1 { margin:0; letter-spacing:3px; font-size:27px; }
+    .tag { color:var(--muted); margin:7px 0 0; font-size:13px; letter-spacing:1.5px; }
+    .card { background:#101f33eF; border:1px solid #28415e; border-radius:22px; padding:20px; margin:14px 0; box-shadow:0 14px 40px #0003; }
+    .status { display:flex;align-items:center;gap:10px;color:#c8d8e9;font-size:14px; }
+    .dot { width:9px;height:9px;border-radius:50%;background:#8194a9;box-shadow:0 0 0 4px #8194a922; }
+    .dot.good { background:#42df9b;box-shadow:0 0 0 4px #42df9b22; }
+    .dot.warn { background:#ffc45c;box-shadow:0 0 0 4px #ffc45c22; }
+    label { display:block;font-size:13px;color:#c2d0df;margin:18px 0 8px; }
+    input { width:100%;border:1px solid #38516d;border-radius:13px;background:#081525;color:white;padding:15px;font-size:23px;letter-spacing:8px;text-align:center;outline:none; }
+    input:focus { border-color:var(--cyan);box-shadow:0 0 0 3px #36d9f522; }
+    button { border:0;border-radius:13px;padding:14px 16px;font-size:15px;font-weight:700;cursor:pointer; }
+    button:disabled { opacity:.45;cursor:not-allowed; }
+    .primary { width:100%;margin-top:12px;background:linear-gradient(100deg,#20bcd9,#48e3f5);color:#03131d; }
+    .secondary { background:#203650;color:#eaf6ff;border:1px solid #3b5572; }
+    .row { display:flex;gap:10px; }
+    .row button { flex:1; }
+    .pulse-wrap { text-align:center;padding:12px 0 4px; }
+    .pulse { width:164px;height:164px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#1d5872,#0b2239 65%);border:2px solid #36d9f5;box-shadow:0 0 0 10px #36d9f510,0 0 38px #36d9f533; color:#e9fcff;font-size:17px;letter-spacing:2px; }
+    .pulse.active { background:radial-gradient(circle at 35% 30%,#27bdc9,#0a5264 70%);box-shadow:0 0 0 12px #36d9f522,0 0 52px #36d9f577; }
+    .hint { color:var(--muted);font-size:13px;line-height:1.55;text-align:center;margin:14px 0 2px; }
+    .hidden { display:none !important; }
+    .small { color:var(--muted);font-size:12px;line-height:1.5; }
+    .notice { color:#ffd78a;background:#3b2b12;border:1px solid #76551e;padding:12px;border-radius:12px;font-size:12px;line-height:1.5; }
+    footer { text-align:center;color:#71869d;font-size:11px;margin:22px 0; }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="mark">P</div>
+    <h1>PULSE WATCH</h1>
+    <p class="tag">PRIVATE TWO-PHONE VOICE LINK</p>
+  </header>
+
+  <section class="card">
+    <div class="status"><span id="serverDot" class="dot"></span><span id="serverStatus">Connecting to Pulse Watch server…</span></div>
+    <label for="roomCode">SIX-DIGIT PAIRING CODE</label>
+    <input id="roomCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••">
+    <div class="row" style="margin-top:10px">
+      <button id="generateBtn" class="secondary" type="button">Generate code</button>
+      <button id="copyBtn" class="secondary" type="button">Copy code</button>
+    </div>
+    <button id="joinBtn" class="primary" type="button" disabled>JOIN PHONE PAIR</button>
+    <p class="hint">Enter the same code on both phones. Only two phones can join one room.</p>
+  </section>
+
+  <section class="card">
+    <div class="status"><span id="peerDot" class="dot"></span><span id="peerStatus">Not paired</span></div>
+    <div class="pulse-wrap">
+      <button id="pulseBtn" class="pulse" type="button" disabled>PULSE<br><span style="font-size:11px;letter-spacing:1px">START VOICE</span></button>
+      <p class="hint" id="callHint">Pair both phones first, then start the voice connection.</p>
+    </div>
+    <div class="row">
+      <button id="muteBtn" class="secondary" type="button" disabled>Mute mic</button>
+      <button id="leaveBtn" class="secondary" type="button" disabled>Disconnect</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="small"><strong style="color:#eaf6ff">How to use</strong><br>
+      1. Open this secure website on both phones.<br>
+      2. On Phone A, generate a code and share it privately with Phone B.<br>
+      3. Enter that same code on Phone B and tap Join Phone Pair.<br>
+      4. When both phones are paired, tap PULSE on either phone.<br>
+      5. Allow microphone access and speak. Use Disconnect to end the session.
+    </div>
+  </section>
+
+  <p class="notice">Privacy and safety: WebRTC encrypts the audio connection in transit. Keep your pairing code private. This is a voice communication tool, not an emergency service or a covert listening device. The browser may require you to tap the screen before audio plays.</p>
+  <footer>Pulse Watch • Audio is not recorded by this app.</footer>
+</main>
+
+<audio id="remoteAudio" autoplay playsinline></audio>
+<script src="/socket.io/socket.io.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>
